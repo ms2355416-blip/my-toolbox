@@ -6,88 +6,102 @@
 <title>My Toolbox</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/acorn/8.11.3/acorn.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-:root{--bg:#0b1020;--card:#18213a;--card2:#222d4a;--tx:#eef1fa;--mu:#8e9ac0;--ac:#3ddc97;--er:#ff6b7a}
+:root{--bg:#0b1020;--card:#18213a;--c2:#222d4a;--tx:#eef1fa;--mu:#8e9ac0;--ac:#3ddc97;--er:#ff6b7a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.7 system-ui,"Segoe UI",Tahoma,sans-serif;padding:16px;max-width:720px;margin-inline:auto}
 h1{font-size:28px;margin:8px 0 4px}p.s{color:var(--mu);margin:0 0 16px}
 nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
-nav button{background:var(--card);color:var(--tx);border:2px solid transparent;border-radius:14px;padding:14px 6px;font:inherit;cursor:pointer}
+nav button{background:var(--card);color:var(--tx);border:2px solid transparent;border-radius:14px;padding:12px 4px;font:inherit;font-size:14px;cursor:pointer}
 nav button.on{border-color:var(--ac);color:var(--ac)}
 section{display:none;background:var(--card);border-radius:18px;padding:16px}section.on{display:block}
-input,select,textarea{width:100%;background:var(--card2);color:var(--tx);border:1px solid #33406a;border-radius:12px;padding:12px;font:inherit;margin:6px 0}
-textarea{min-height:150px;font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left}
-button.go{background:var(--ac);color:#06281a;border:0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;margin-top:6px}
+input,select,textarea{width:100%;background:var(--c2);color:var(--tx);border:1px solid #33406a;border-radius:12px;padding:12px;font:inherit;margin:6px 0}
+textarea{min-height:140px;font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left}
+button.go{background:var(--ac);color:#06281a;border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;margin:6px 4px 0 0}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--ac)}
 .out{margin-top:12px;white-space:pre-wrap;color:var(--mu)}.err{color:var(--er)}.ok{color:var(--ac)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{width:auto}
-a.f{display:block;background:var(--card2);padding:10px 12px;border-radius:10px;margin:6px 0;color:var(--ac);text-decoration:none;direction:ltr;text-align:left}
+a.f{display:block;background:var(--c2);padding:10px 12px;border-radius:10px;margin:6px 0;color:var(--ac);text-decoration:none;direction:ltr;text-align:left}
+#qo{margin-top:10px;background:#fff;display:inline-block;padding:8px;border-radius:8px}#qo:empty{display:none}
+details{margin-top:12px;color:var(--mu)}
 </style>
 </head>
 <body>
 <h1>كل أدواتك في مكان واحد.</h1>
-<p class="s">مركز أدواتك الشخصي</p>
-<nav id="nav">
-<button data-t="zip">ضغط الملفات</button><button data-t="unzip">فك الضغط</button>
-<button data-t="video">الفيديوهات والصوت</button><button data-t="code">فحص الأكواد</button>
-<button data-t="ai">الذكاء الاصطناعي</button>
-</nav>
+<p class="s">مركز أدواتك الشخصي. كل حاجة بتشتغل جوه متصفحك، وملفاتك مبتتبعتش لأي مكان.</p>
+<nav id="nav"></nav>
 
-<section id="zip"><b>ضغط الملفات إلى ZIP</b>
-<input type="file" id="zf" multiple><button class="go" id="zb">اضغط وحمّل</button><div class="out" id="zo"></div></section>
+<section id="zip"><b>ضغط الملفات إلى ZIP</b><input type="file" id="zf" multiple><button class="go" id="zb">اضغط وحمّل</button><div class="out" id="zo"></div></section>
 
-<section id="unzip"><b>فك ضغط ZIP</b>
-<input type="file" id="uf" accept=".zip"><button class="go" id="ub">فك الضغط</button><div id="uo"></div></section>
+<section id="unzip"><b>فك ضغط ZIP</b><input type="file" id="uf" accept=".zip"><button class="go" id="ub">فك الضغط</button><div id="uo"></div></section>
 
-<section id="video"><b>تحميل من أي رابط فيديو</b>
-<input id="vu" dir="ltr" placeholder="الصق الرابط هنا (يوتيوب، انستا، تيك توك، فيسبوك...)">
-<div class="row"><select id="vq"><option value="0">أعلى جودة</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option></select>
-<label><input type="checkbox" id="va" style="width:auto"> صوت فقط (MP3)</label></div>
-<button class="go" id="vb">حمّل</button><div class="out" id="vo"></div></section>
+<section id="img"><b>ضغط وتحويل الصور</b><input type="file" id="if" accept="image/*">
+<div class="row"><select id="ifm"><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option><option value="image/png">PNG</option></select>
+<label>الجودة <input type="range" id="iq" min="10" max="100" value="75" style="width:110px"></label>
+<input id="iw" type="number" placeholder="أقصى عرض px" style="width:130px"></div>
+<button class="go" id="ib">حوّل ونزّل</button><div class="out" id="io"></div></section>
+
+<section id="qr"><b>إنشاء QR</b><input id="qt" dir="ltr" placeholder="رابط أو نص"><button class="go" id="qb">اعمل QR</button><button class="go" id="qs">حفظ الصورة</button><br><div id="qo"></div></section>
 
 <section id="code"><b>مكتشف أخطاء الأكواد</b>
 <select id="cl"><option value="html">HTML</option><option value="js">JavaScript</option><option value="css">CSS</option></select>
 <textarea id="cc" placeholder="الصق الكود هنا"></textarea><button class="go" id="cb">افحص</button><div class="out" id="co"></div></section>
 
-<section id="ai"><b>المساعد الذكي</b>
-<textarea id="at" style="direction:rtl;text-align:right;min-height:90px" placeholder="مثلاً: حمّل لي الصوت من الرابط ده https://youtu.be/..."></textarea>
-<button class="go" id="ab">أرسل</button><div class="out" id="ao"></div></section>
+<section id="json"><b>منسّق JSON</b><textarea id="jt" placeholder='{"name":"ali"}'></textarea>
+<button class="go" id="jf">رتّب</button><button class="go" id="jm">صغّر</button><div class="out" id="jo"></div></section>
+
+<section id="text"><b>أدوات النصوص</b><textarea id="tt" style="direction:rtl;text-align:right" placeholder="اكتب أو الصق النص"></textarea>
+<div class="row" id="tb"></div><div class="out" id="to"></div></section>
+
+<section id="pass"><b>مولّد كلمات سر قوية</b>
+<div class="row"><label>الطول <input id="pl" type="number" value="16" min="6" max="64" style="width:80px"></label>
+<label><input type="checkbox" id="ps" checked style="width:auto"> رموز</label></div>
+<button class="go" id="pb">ولّد</button><button class="go" id="pc">انسخ</button><input id="po" dir="ltr" readonly></section>
+
+<section id="ai"><b>المساعد الذكي (Gemini)</b>
+<textarea id="at" style="direction:rtl;text-align:right;min-height:90px" placeholder="مثلاً: افتح فاحص الأكواد وافحص الكود ده... / رتّب الـ JSON ده / اعمل QR للرابط ده"></textarea>
+<button class="go" id="ab">أرسل</button><div class="out" id="ao"></div>
+<details><summary>إعدادات المفتاح (مرة واحدة)</summary>
+<input id="gk" dir="ltr" type="password" placeholder="مفتاح Gemini من aistudio.google.com">
+<input id="gm" dir="ltr" placeholder="اسم الموديل">
+<button class="go" id="gs">احفظ</button>
+<div class="out">المفتاح بيتحفظ في متصفحك إنت بس، ومش في الكود.</div></details></section>
 
 <script>
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id),L=localStorage;
 const out=(id,t,c)=>{const e=$(id);e.textContent=t;e.className='out '+(c||'')};
-// مفتاح الدخول (اختياري)
-const hdr=()=>({'Content-Type':'application/json','x-key':localStorage.getItem('key')||''});
-async function api(p,body){
-  let r=await fetch(p,{method:'POST',headers:hdr(),body:JSON.stringify(body)});
-  if(r.status===401){const k=prompt('مفتاح الدخول:');if(k){localStorage.setItem('key',k);r=await fetch(p,{method:'POST',headers:hdr(),body:JSON.stringify(body)})}}
-  return r;
-}
-function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
-// التنقل
+const save=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click()};
+const TABS=[['zip','ضغط ZIP'],['unzip','فك ZIP'],['img','الصور'],['qr','QR'],['code','فحص الأكواد'],['json','JSON'],['text','النصوص'],['pass','كلمات السر'],['ai','المساعد الذكي']];
+$('nav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('');
 function open_(t){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));localStorage.setItem('tab',t)}
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));L.tab=t}
 $('nav').onclick=e=>e.target.dataset.t&&open_(e.target.dataset.t);
-open_(localStorage.getItem('tab')||'zip');
+open_(L.tab||'zip');
 
-// ضغط
-$('zb').onclick=async()=>{const fs=$('zf').files;if(!fs.length)return out('zo','اختار ملفات الأول','err');
-  const z=new JSZip();for(const f of fs)z.file(f.name,f);
+// ZIP
+$('zb').onclick=async()=>{const f=$('zf').files;if(!f.length)return out('zo','اختار ملفات الأول','err');
+  const z=new JSZip();for(const x of f)z.file(x.name,x);
   save(await z.generateAsync({type:'blob',compression:'DEFLATE'}),'archive.zip');out('zo','تم الضغط ✔','ok')};
-// فك ضغط
 $('ub').onclick=async()=>{const f=$('uf').files[0];if(!f)return;$('uo').innerHTML='';
   try{const z=await JSZip.loadAsync(f);for(const n of Object.keys(z.files)){if(z.files[n].dir)continue;
     const a=document.createElement('a');a.className='f';a.href='#';a.textContent=n;
-    a.onclick=async ev=>{ev.preventDefault();save(await z.files[n].async('blob'),n.split('/').pop())};$('uo').append(a)}}
+    a.onclick=async e=>{e.preventDefault();save(await z.files[n].async('blob'),n.split('/').pop())};$('uo').append(a)}}
   catch(e){$('uo').innerHTML='<div class="out err">الملف مش ZIP سليم</div>'}};
-// تحميل فيديو
-async function dl(url,audio,q){
-  out('vo','جاري التحميل... ممكن ياخد وقت','');
-  const r=await api('/api/download',{url,audio,quality:q||0});
-  if(!r.ok){const j=await r.json().catch(()=>({}));return out('vo',j.error||'فشل','err')}
-  const m=/filename="?([^";]+)/.exec(r.headers.get('content-disposition')||'');
-  save(await r.blob(),m?decodeURIComponent(m[1]):'media');out('vo','تم التحميل ✔','ok')}
-$('vb').onclick=()=>dl($('vu').value.trim(),$('va').checked,$('vq').value);
+
+// الصور
+$('ib').onclick=async()=>{const f=$('if').files[0];if(!f)return out('io','اختار صورة','err');
+  const im=await createImageBitmap(f),mw=+$('iw').value||im.width,k=Math.min(1,mw/im.width);
+  const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;
+  const x=c.getContext('2d');if($('ifm').value==='image/jpeg'){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}
+  x.drawImage(im,0,0,c.width,c.height);
+  c.toBlob(b=>{const ext={'image/jpeg':'jpg','image/webp':'webp','image/png':'png'}[$('ifm').value];
+    out('io',`قبل: ${(f.size/1024).toFixed(0)}KB ← بعد: ${(b.size/1024).toFixed(0)}KB`,'ok');save(b,'image.'+ext)},$('ifm').value,$('iq').value/100)};
+
+// QR
+$('qb').onclick=()=>{$('qo').innerHTML='';if($('qt').value)new QRCode($('qo'),{text:$('qt').value,width:220,height:220})};
+$('qs').onclick=()=>{const c=$('qo').querySelector('canvas');c&&c.toBlob(b=>save(b,'qr.png'))};
+
 // فحص الأكواد
 function lint(lang,code){const e=[];
   if(lang==='js'){try{acorn.parse(code,{ecmaVersion:'latest',locations:true,sourceType:'script'})}
@@ -103,18 +117,50 @@ function lint(lang,code){const e=[];
         if(k<0)e.push(`سطر ${i+1}: </${n}> من غير فتح`);else{st.slice(k+1).forEach(s=>e.push(`سطر ${s[1]}: <${s[0]}> مش مقفول`));st.length=k}}}});
     st.forEach(s=>e.push(`سطر ${s[1]}: <${s[0]}> مش مقفول`))}
   return e}
-function check(lang,code){const e=lint(lang,code);out('co',e.length?e.join('\n'):'مفيش أخطاء واضحة ✔',e.length?'err':'ok');return e}
+function check(l,c){const e=lint(l,c);out('co',e.length?e.join('\n'):'مفيش أخطاء واضحة ✔',e.length?'err':'ok')}
 $('cb').onclick=()=>check($('cl').value,$('cc').value);
+
+// JSON
+const js=(ind)=>{try{$('jt').value=JSON.stringify(JSON.parse($('jt').value),null,ind);out('jo','JSON سليم ✔','ok')}catch(e){out('jo','خطأ: '+e.message,'err')}};
+$('jf').onclick=()=>js(2);$('jm').onclick=()=>js(0);
+
+// النصوص
+const T={'حروف كبيرة':s=>s.toUpperCase(),'حروف صغيرة':s=>s.toLowerCase(),'شيل الأسطر المكررة':s=>[...new Set(s.split('\n'))].join('\n'),
+ 'رتّب الأسطر':s=>s.split('\n').sort().join('\n'),'شيل الفراغات الزيادة':s=>s.replace(/[ \t]+/g,' ').trim(),
+ 'Base64 تشفير':s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))),
+ 'Base64 فك':s=>new TextDecoder().decode(Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0)))};
+$('tb').innerHTML=Object.keys(T).map(k=>`<button class="go">${k}</button>`).join('');
+$('tb').onclick=e=>{if(e.target.tagName!=='BUTTON')return;try{$('tt').value=T[e.target.textContent]($('tt').value)}catch{out('to','العملية فشلت','err')}};
+const st=()=>{const s=$('tt').value;out('to',`حروف: ${s.length} | كلمات: ${s.trim()?s.trim().split(/\s+/).length:0} | أسطر: ${s?s.split('\n').length:0}`)};
+$('tt').oninput=st;
+
+// كلمة السر
+$('pb').onclick=()=>{const cs='abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'+($('ps').checked?'!@#$%^&*-_?':''),n=+$('pl').value||16,a=new Uint32Array(n);
+  crypto.getRandomValues(a);$('po').value=[...a].map(v=>cs[v%cs.length]).join('')};
+$('pc').onclick=()=>navigator.clipboard.writeText($('po').value);
+
 // المساعد
-$('ab').onclick=async()=>{out('ao','بفكر...','');
-  const r=await api('/api/ai',{message:$('at').value});const j=await r.json();
-  if(j.error)return out('ao',j.error,'err');
-  let msg=j.text||'';
-  for(const c of j.calls||[]){const a=c.args||{};
-    if(c.name==='open_section'){open_(a.section);msg+='\nفتحت القسم.'}
-    if(c.name==='download_video'){open_('video');$('vu').value=a.url;$('va').checked=!!a.audio_only;dl(a.url,!!a.audio_only,0);msg+='\nبحمّل دلوقتي...'}
-    if(c.name==='check_code'){open_('code');$('cl').value=a.language;$('cc').value=a.code;check(a.language,a.code);msg+='\nفحصت الكود.'}}
-  out('ao',msg.trim()||'تمام')};
+$('gk').value=L.gk||'';$('gm').value=L.gm||'gemini-3.8-flash';
+$('gs').onclick=()=>{L.gk=$('gk').value.trim();L.gm=$('gm').value.trim();out('ao','اتحفظ ✔','ok')};
+const FN=[{name:'open_tool',description:'فتح أداة',parameters:{type:'OBJECT',properties:{tool:{type:'STRING',enum:TABS.map(t=>t[0])}},required:['tool']}},
+ {name:'check_code',description:'فحص كود',parameters:{type:'OBJECT',properties:{language:{type:'STRING',enum:['html','js','css']},code:{type:'STRING'}},required:['language','code']}},
+ {name:'format_json',description:'ترتيب JSON',parameters:{type:'OBJECT',properties:{json:{type:'STRING'}},required:['json']}},
+ {name:'make_qr',description:'عمل QR',parameters:{type:'OBJECT',properties:{text:{type:'STRING'}},required:['text']}},
+ {name:'make_password',description:'توليد كلمة سر',parameters:{type:'OBJECT',properties:{length:{type:'INTEGER'}}}}];
+$('ab').onclick=async()=>{if(!L.gk)return out('ao','احفظ مفتاح Gemini الأول من الإعدادات تحت','err');out('ao','بفكر...');
+  try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${L.gm||'gemini-3.8-flash'}:generateContent?key=${L.gk}`,
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      systemInstruction:{parts:[{text:'أنت مساعد داخل موقع أدوات شخصي. استدعِ الأداة المناسبة بدل الشرح. رد بالعربية المصرية باختصار.'}]},
+      contents:[{role:'user',parts:[{text:$('at').value}]}],tools:[{functionDeclarations:FN}]})});
+    const j=await r.json();if(j.error)return out('ao',j.error.message,'err');
+    let m='';for(const p of j.candidates?.[0]?.content?.parts||[]){if(p.text)m+=p.text;const c=p.functionCall;if(!c)continue;const a=c.args||{};
+      if(c.name==='open_tool')open_(a.tool);
+      if(c.name==='check_code'){open_('code');$('cl').value=a.language;$('cc').value=a.code;check(a.language,a.code)}
+      if(c.name==='format_json'){open_('json');$('jt').value=a.json;js(2)}
+      if(c.name==='make_qr'){open_('qr');$('qt').value=a.text;$('qb').click()}
+      if(c.name==='make_password'){open_('pass');$('pl').value=a.length||16;$('pb').click()}
+      m+='\nنفّذت: '+c.name}
+    out('ao',m.trim()||'تمام')}catch(e){out('ao','خطأ في الاتصال: '+e.message,'err')}};
 </script>
 </body>
 </html>
